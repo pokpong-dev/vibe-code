@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pop Chicken! - เกมจิ้มไก่สุดกวน</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="เกมจิ้มไก่ป๊อปสุดกวนแนว Pop Cat เล่นง่าย สนุกสนาน ไม่มีโฆษณาคั่น สะสมคะแนนและปลดล็อกความสำเร็จเพียบ!">
+  <meta name="author" content="Antigravity">
+  
+  <!-- Google Fonts: Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Design System & Custom Properties */
+    :root {
+      --bg-gradient: radial-gradient(circle, #fffbe6 0%, #ffd89b 100%);
+      --primary-color: #ff9f1c;
+      --primary-hover: #f18f01;
+      --secondary-color: #2ec4b6;
+      --text-color: #5c3d2e;
+      --card-bg: rgba(255, 255, 255, 0.45);
+      --card-border: rgba(255, 255, 255, 0.6);
+      --card-shadow: 0 12px 32px 0 rgba(230, 150, 50, 0.12);
+      --font-family: 'Fredoka', 'Prompt', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-gradient);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow-x: hidden;
+      padding: 1.5rem 1rem;
+    }
+
+    /* Background decoration */
+    .bg-egg {
+      position: absolute;
+      font-size: 2.5rem;
+      opacity: 0.15;
+      pointer-events: none;
+      animation: float-around 15s linear infinite;
+      z-index: 0;
+    }
+
+    /* Header Styling */
+    header {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-color);
+      text-shadow: 2px 2px 0px #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 12px rgba(230, 150, 50, 0.1);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Main Container layout */
+    main {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-grow: 1;
+      gap: 1.5rem;
+      z-index: 10;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 24px;
+      padding: 0.8rem 2rem;
+      text-align: center;
+      min-width: 200px;
+      transition: transform 0.1s ease;
+    }
+
+    .score-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      opacity: 0.7;
+      margin-bottom: 0.2rem;
+      font-weight: 600;
+    }
+
+    .score-value {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-shadow: 2px 2px 0px #fff;
+      line-height: 1;
+    }
+
+    /* Chicken clicker container */
+    .chicken-container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: transform 0.1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Floating text & particles canvas */
+    #particle-canvas {
+      position: absolute;
+      top: -100px;
+      left: -100px;
+      width: 520px;
+      height: 520px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .chicken-img {
+      width: 280px;
+      height: 280px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 15px 25px rgba(220, 130, 20, 0.2));
+      transition: transform 0.1s ease;
+    }
+
+    /* popcat swap behavior */
+    .chicken-container .img-open {
+      display: none;
+    }
+    .chicken-container .img-closed {
+      display: block;
+    }
+
+    .chicken-container.popped {
+      transform: scale(0.92);
+    }
+
+    .chicken-container.popped .img-open {
+      display: block;
+    }
+    .chicken-container.popped .img-closed {
+      display: none;
+    }
+
+    /* Floating "+1" texts */
+    .floating-num {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-shadow: 2px 2px 0px #fff;
+      animation: float-up 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+      z-index: 100;
+    }
+
+    /* Stats Board */
+    .stats-container {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .stats-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 20px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-label {
+      font-size: 0.85rem;
+      opacity: 0.7;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .stats-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    /* Achievements section */
+    .achievements-section {
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 24px;
+      padding: 1.2rem;
+    }
+
+    .achievements-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .achievements-progress {
+      font-size: 0.85rem;
+      background: var(--secondary-color);
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+    }
+
+    .achievements-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 160px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+    }
+
+    /* Custom Scrollbar for achievements */
+    .achievements-grid::-webkit-scrollbar {
+      width: 6px;
+    }
+    .achievements-grid::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.05);
+      border-radius: 10px;
+    }
+    .achievements-grid::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.15);
+      border-radius: 10px;
+    }
+
+    .achievement-item {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 16px;
+      padding: 0.6rem 0.8rem;
+      transition: all 0.3s ease;
+      opacity: 0.55;
+      filter: grayscale(1);
+    }
+
+    .achievement-item.unlocked {
+      opacity: 1;
+      filter: none;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 12px rgba(230, 150, 50, 0.05);
+    }
+
+    .achievement-icon {
+      font-size: 1.6rem;
+      margin-right: 0.8rem;
+      background: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    .achievement-info {
+      flex-grow: 1;
+    }
+
+    .achievement-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .achievement-desc {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .achievement-status {
+      font-size: 1.1rem;
+      color: #ccc;
+    }
+    .achievement-item.unlocked .achievement-status {
+      color: var(--secondary-color);
+    }
+
+    /* Dialog styling - Native Modal with starting-style */
+    dialog {
+      border: none;
+      border-radius: 24px;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      max-width: 400px;
+      width: 90%;
+      margin: auto;
+      text-align: center;
+      color: var(--text-color);
+    }
+
+    dialog::backdrop {
+      background-color: rgba(0, 0, 0, 0);
+      transition: background-color 0.3s ease-out;
+    }
+
+    dialog[open]::backdrop {
+      background-color: rgba(0, 0, 0, 0.4);
+
+      @starting-style {
+        background-color: rgba(0, 0, 0, 0);
+      }
+    }
+
+    dialog[open] {
+      opacity: 1;
+      transform: scale(1);
+
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+    }
+
+    dialog {
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.3s, transform 0.3s, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+    }
+
+    .dialog-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    .dialog-desc {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 1.5rem;
+      line-height: 1.4;
+    }
+
+    .dialog-buttons {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 0.8rem 1.5rem;
+      border-radius: 14px;
+      border: none;
+      font-family: var(--font-family);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel {
+      background: #e0e0e0;
+      color: var(--text-color);
+    }
+    .btn-cancel:hover {
+      background: #d5d5d5;
+    }
+
+    .btn-confirm {
+      background: #e63946;
+      color: white;
+    }
+    .btn-confirm:hover {
+      background: #d62828;
+    }
+
+    /* Footer styling */
+    footer {
+      font-size: 0.8rem;
+      opacity: 0.6;
+      margin-top: 1rem;
+      text-align: center;
+      z-index: 10;
+    }
+
+    /* Animations */
+    @keyframes float-up {
+      0% {
+        transform: translate(-50%, -50%) scale(0.8) translateY(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.1) translateY(-100px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes float-around {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      50% {
+        transform: translate(30px, -30px) rotate(180deg);
+      }
+      100% {
+        transform: translate(0, 0) rotate(360deg);
+      }
+    }
+
+    /* Responsive scaling */
+    @media (max-width: 400px) {
+      .chicken-container {
+        width: 260px;
+        height: 260px;
+      }
+      .chicken-img {
+        width: 220px;
+        height: 220px;
+      }
+      #particle-canvas {
+        width: 460px;
+        height: 460px;
+        top: -100px;
+        left: -100px;
+      }
+      .score-value {
+        font-size: 2.8rem;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .bg-egg, .floating-num, dialog {
+        animation: none !important;
+        transition: none !important;
+      }
+      dialog[open] {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background egg elements -->
+  <div class="bg-egg" style="top: 10%; left: 8%; animation-duration: 20s;">🥚</div>
+  <div class="bg-egg" style="top: 60%; left: 85%; animation-duration: 18s;">🍳</div>
+  <div class="bg-egg" style="top: 80%; left: 15%; animation-duration: 25s;">🐣</div>
+  <div class="bg-egg" style="top: 25%; left: 75%; animation-duration: 22s;">🌾</div>
+
+  <header>
+    <h1>🐔 Pop Chicken!</h1>
+    <div class="header-controls">
+      <button class="icon-btn" id="sound-toggle" title="เปิด/ปิดเสียง" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="reset-trigger" title="รีเซ็ตคะแนน" aria-label="Reset score">🔄</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Score display -->
+    <section class="scoreboard" id="scoreboard">
+      <div class="score-title">จำนวนครั้งที่จิ้ม</div>
+      <div class="score-value" id="score-counter">0</div>
+    </section>
+
+    <!-- Interactive Chicken -->
+    <div class="chicken-container" id="chicken-btn">
+      <canvas id="particle-canvas"></canvas>
+      <img src="assets/chicken_closed.png" alt="ไก่น่ารักปากปิด" class="chicken-img img-closed">
+      <img src="assets/chicken_open.png" alt="ไก่น่ารักปากเปิด" class="chicken-img img-open">
+    </div>
+
+    <!-- Live Statistics -->
+    <section class="stats-container">
+      <div class="stats-card">
+        <div class="stats-label">⚡ ความเร็ว (CPS)</div>
+        <div class="stats-value" id="cps-value">0.0</div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-label">🏆 สถิติสูงสุด (High Score)</div>
+        <div class="stats-value" id="high-score">0</div>
+      </div>
+    </section>
+
+    <!-- Achievements -->
+    <section class="achievements-section">
+      <div class="achievements-title">
+        <span>🏆 ความสำเร็จ (Achievements)</span>
+        <span class="achievements-progress" id="achievements-progress">0/6</span>
+      </div>
+      <div class="achievements-grid" id="achievements-grid">
+        <!-- Will be dynamically populated by JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Pop Chicken! - สร้างขึ้นด้วยความรักและเสียงฮา 💛
+  </footer>
+
+  <!-- Reset Confirmation Dialog -->
+  <dialog id="reset-dialog">
+    <div class="dialog-title">เริ่มใหม่จริงหรอเจี๊ยบ? 🥺</div>
+    <div class="dialog-desc">คะแนนทั้งหมดและความสำเร็จที่คุณปลดล็อกจะหายไปทั้งหมดเลยนะ! แน่ใจแล้วหรอว่าจะเริ่มใหม่?</div>
+    <div class="dialog-buttons">
+      <form method="dialog">
+        <button class="btn btn-cancel" value="cancel">ยกเลิก</button>
+        <button class="btn btn-confirm" value="confirm">ใช่, ลบเลย!</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    // State management
+    let score = parseInt(localStorage.getItem('pop_chicken_score')) || 0;
+    let highScore = parseInt(localStorage.getItem('pop_chicken_high_score')) || 0;
+    let isMuted = localStorage.getItem('pop_chicken_muted') === 'true';
+    let clickTimestamps = [];
+    let unlockedAchievements = JSON.parse(localStorage.getItem('pop_chicken_achievements')) || [];
+
+    // Sound configuration
+    let audioCtx = null;
+
+    // Elements
+    const chickenBtn = document.getElementById('chicken-btn');
+    const scoreCounter = document.getElementById('score-counter');
+    const cpsValue = document.getElementById('cps-value');
+    const highScoreVal = document.getElementById('high-score');
+    const soundToggle = document.getElementById('sound-toggle');
+    const resetTrigger = document.getElementById('reset-trigger');
+    const resetDialog = document.getElementById('reset-dialog');
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    const achievementsProgress = document.getElementById('achievements-progress');
+    const achievementsGrid = document.getElementById('achievements-grid');
+    const scoreboard = document.getElementById('scoreboard');
+
+    // Canvas settings
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Initial load updates
+    scoreCounter.textContent = score.toLocaleString();
+    highScoreVal.textContent = highScore.toLocaleString();
+    soundToggle.textContent = isMuted ? '🔇' : '🔊';
+
+    // Achievement List
+    const achievements = [
+      { id: 'first_click', count: 1, name: 'ก้าวแรกของลูกเจี๊ยบ 🐣', desc: 'คลิกครั้งแรกในชีวิต' },
+      { id: 'chick_10', count: 10, name: 'ลูกเจี๊ยบขยันจิ้ม 🐤', desc: 'สะสมการจิ้มครบ 10 ครั้ง' },
+      { id: 'chicken_100', count: 100, name: 'จิ้มไก่ระดับโปร 🐔', desc: 'สะสมการจิ้มครบ 100 ครั้ง' },
+      { id: 'rooster_500', count: 500, name: 'จ้าวไก่ชนนักสู้ 🐓', desc: 'สะสมการจิ้มครบ 500 ครั้ง' },
+      { id: 'god_1000', count: 1000, name: 'มหาเทพไก่ทองคำ 👑', desc: 'สะสมการจิ้มครบ 1,000 ครั้ง' },
+      { id: 'speed_sonic', count: 'cps_10', name: 'นิ้วเพชรพระอุมา ⚡', desc: 'ทำความเร็วได้เกิน 10 CPS' }
+    ];
+
+    // Build achievements DOM
+    function renderAchievements() {
+      achievementsGrid.innerHTML = '';
+      let unlockedCount = 0;
+      
+      achievements.forEach(ach => {
+        const isUnlocked = unlockedAchievements.includes(ach.id);
+        if (isUnlocked) unlockedCount++;
+
+        const item = document.createElement('div');
+        item.className = `achievement-item ${isUnlocked ? 'unlocked' : ''}`;
+        
+        // Grab emoji from name
+        const nameParts = ach.name.split(' ');
+        const emoji = nameParts.pop();
+        const textName = nameParts.join(' ');
+
+        item.innerHTML = `
+          <div class="achievement-icon">${emoji}</div>
+          <div class="achievement-info">
+            <div class="achievement-name">${textName}</div>
+            <div class="achievement-desc">${ach.desc}</div>
+          </div>
+          <div class="achievement-status">${isUnlocked ? '✓' : '🔒'}</div>
+        `;
+        achievementsGrid.appendChild(item);
+      });
+
+      achievementsProgress.textContent = `${unlockedCount}/${achievements.length}`;
+    }
+    renderAchievements();
+
+    // Sound Synthesizer: Simple Organic Chicken Cluck / Pop Sound
+    function playPopSound() {
+      if (isMuted) return;
+      
+      // Initialize Audio Context on first interaction due to browser policies
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      
+      // Sub-synthesizer 1: High pitch "cluck" sweep
+      const osc1 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      
+      osc1.type = 'sine';
+      // Fast upward frequency sweep
+      osc1.frequency.setValueAtTime(180, now);
+      osc1.frequency.exponentialRampToValueAtTime(850, now + 0.06);
+      
+      // Volume envelope
+      gain1.gain.setValueAtTime(0.4, now);
+      gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+      
+      osc1.connect(gain1);
+      gain1.connect(audioCtx.destination);
+      
+      // Sub-synthesizer 2: A small highpass noise click for the mouth snap
+      const bufferSize = audioCtx.sampleRate * 0.02; // Very short click
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 1200;
+      
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.12, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+      
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+
+      // Start sound
+      osc1.start(now);
+      osc1.stop(now + 0.1);
+      
+      noise.start(now);
+      noise.stop(now + 0.02);
+    }
+
+    // Particle class for feather exploding effect
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        // Launch upwards and outward
+        const angle = Math.random() * Math.PI - Math.PI; // random angle in top semi-circle
+        const speed = Math.random() * 6 + 4;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed - 2; // extra upward boost
+        
+        this.gravity = 0.25;
+        this.alpha = 1;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.15;
+        this.scale = Math.random() * 8 + 6;
+        
+        // Randomly assign yellow (feather), orange, or light yellow
+        const colorVariants = ['#ffd166', '#ffb703', '#ffffff', '#ff9f1c'];
+        this.color = colorVariants[Math.floor(Math.random() * colorVariants.length)];
+      }
+
+      update() {
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rotation += this.rotationSpeed;
+        this.alpha -= 0.025; // fade out
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        
+        // Draw a simple feather/egg shape (oval with pointed end)
+        ctx.beginPath();
+        ctx.moveTo(0, -this.scale);
+        ctx.quadraticCurveTo(this.scale * 0.6, 0, 0, this.scale);
+        ctx.quadraticCurveTo(-this.scale * 0.6, 0, 0, -this.scale);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.restore();
+      }
+    }
+
+    // Confetti particle class for achievement unlocks
+    class Confetti {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 8 + 6;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed - 3;
+        this.gravity = 0.2;
+        this.alpha = 1;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.2;
+        this.width = Math.random() * 10 + 6;
+        this.height = Math.random() * 6 + 4;
+        
+        const colors = ['#f25c54', '#f27059', '#f4845f', '#f79d65', '#f7b267', '#3a86c8', '#38b000', '#ff007f'];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+
+      update() {
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rotation += this.rotationSpeed;
+        this.alpha -= 0.015;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+        ctx.restore();
+      }
+    }
+
+    let particles = [];
+    
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Update and draw particles
+      particles = particles.filter(p => {
+        p.update();
+        p.draw();
+        return p.alpha > 0;
+      });
+      
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Spawning effects
+    function spawnPopEffects(clientX, clientY) {
+      // Get relative position of clicks to canvas
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      // Spawn feathers
+      for (let i = 0; i < 12; i++) {
+        particles.push(new Particle(x, y));
+      }
+
+      // Spawn "+1" Floating Text
+      const floating = document.createElement('div');
+      floating.className = 'floating-num';
+      floating.textContent = '+1';
+      // Randomize position slightly for fun
+      const randX = (Math.random() - 0.5) * 40;
+      const randY = (Math.random() - 0.5) * 20;
+      
+      // CSS absolute position relative to main screen
+      const bodyRect = document.body.getBoundingClientRect();
+      floating.style.left = `${clientX - bodyRect.left + randX}px`;
+      floating.style.top = `${clientY - bodyRect.top + randY}px`;
+      
+      document.body.appendChild(floating);
+      
+      // Remove element after animation ends
+      floating.addEventListener('animationend', () => {
+        floating.remove();
+      });
+    }
+
+    function spawnConfettiBurst() {
+      const x = canvas.width / 2;
+      const y = canvas.height / 2;
+      for (let i = 0; i < 100; i++) {
+        particles.push(new Confetti(x, y));
+      }
+    }
+
+    // Achievements unlocking logic
+    function checkAchievements() {
+      let newlyUnlocked = false;
+
+      achievements.forEach(ach => {
+        if (unlockedAchievements.includes(ach.id)) return;
+
+        let shouldUnlock = false;
+        
+        if (typeof ach.count === 'number') {
+          if (score >= ach.count) shouldUnlock = true;
+        } else if (ach.count === 'cps_10') {
+          const currentCps = parseFloat(cpsValue.textContent);
+          if (currentCps >= 10) shouldUnlock = true;
+        }
+
+        if (shouldUnlock) {
+          unlockedAchievements.push(ach.id);
+          newlyUnlocked = true;
+          // Confetti burst for each milestone unlocked!
+          spawnConfettiBurst();
+        }
+      });
+
+      if (newlyUnlocked) {
+        localStorage.setItem('pop_chicken_achievements', JSON.stringify(unlockedAchievements));
+        renderAchievements();
+      }
+    }
+
+    // Click/Touch Actions
+    function doPop(clientX, clientY) {
+      // 1. Swap image and squish
+      chickenBtn.classList.add('popped');
+      
+      // 2. Play sound
+      playPopSound();
+      
+      // 3. Increment score
+      score++;
+      scoreCounter.textContent = score.toLocaleString();
+      localStorage.setItem('pop_chicken_score', score);
+      
+      // Scoreboard animation bounce
+      scoreboard.style.transform = 'scale(1.05)';
+      setTimeout(() => {
+        scoreboard.style.transform = 'scale(1)';
+      }, 80);
+
+      // 4. Update high score if broken
+      if (score > highScore) {
+        highScore = score;
+        highScoreVal.textContent = highScore.toLocaleString();
+        localStorage.setItem('pop_chicken_high_score', highScore);
+      }
+      
+      // 5. Track CPS
+      const now = Date.now();
+      clickTimestamps.push(now);
+      
+      // 6. Spawn feather particles and floating text
+      spawnPopEffects(clientX, clientY);
+      
+      // 7. Check accomplishments
+      checkAchievements();
+    }
+
+    function undoPop() {
+      chickenBtn.classList.remove('popped');
+    }
+
+    // Event Listeners for Interaction (Desktop & Mobile)
+    // To prevent double triggering on mobile, we use touch events and preventDefault.
+    chickenBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      // Loop over touches to support multi-touch clicking!
+      for (let i = 0; i < e.targetTouches.length; i++) {
+        const touch = e.targetTouches[i];
+        doPop(touch.clientX, touch.clientY);
+      }
+    }, { passive: false });
+
+    chickenBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      undoPop();
+    }, { passive: false });
+
+    chickenBtn.addEventListener('touchcancel', (e) => {
+      e.preventDefault();
+      undoPop();
+    }, { passive: false });
+
+    // Fallback Mouse Events for Desktop
+    chickenBtn.addEventListener('mousedown', (e) => {
+      // Ignore touch-emulated mouse events
+      if (e.pointerType === 'touch' || ('ontouchstart' in window && e.detail === 0)) return;
+      doPop(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseup', () => {
+      undoPop();
+    });
+
+    chickenBtn.addEventListener('mouseleave', () => {
+      undoPop();
+    });
+
+    // CPS (Clicks Per Second) Calculator Loop
+    setInterval(() => {
+      const now = Date.now();
+      // Filter clicks in the last 1 second
+      clickTimestamps = clickTimestamps.filter(t => now - t < 1000);
+      const cps = clickTimestamps.length;
+      cpsValue.textContent = cps.toFixed(1);
+      
+      // Dynamically change CPS color to look hot/fast
+      if (cps >= 12) {
+        cpsValue.style.color = '#ef233c'; // blazing red
+      } else if (cps >= 7) {
+        cpsValue.style.color = '#ff9f1c'; // warm orange
+      } else {
+        cpsValue.style.color = 'var(--text-color)';
+      }
+
+      // Check speed achievements on live speed ticks
+      checkAchievements();
+    }, 100);
+
+    // Sound toggle
+    soundToggle.addEventListener('click', () => {
+      isMuted = !isMuted;
+      localStorage.setItem('pop_chicken_muted', isMuted);
+      soundToggle.textContent = isMuted ? '🔇' : '🔊';
+      
+      // Tiny scale animation on button
+      soundToggle.style.transform = 'scale(1.2)';
+      setTimeout(() => soundToggle.style.transform = 'scale(1)', 150);
+    });
+
+    // Reset game logic using <dialog> modal
+    resetTrigger.addEventListener('click', () => {
+      resetDialog.showModal();
+    });
+
+    resetDialog.addEventListener('close', () => {
+      if (resetDialog.returnValue === 'confirm') {
+        // Clear variables
+        score = 0;
+        highScore = 0;
+        unlockedAchievements = [];
+        clickTimestamps = [];
+        
+        // Save to LocalStorage
+        localStorage.setItem('pop_chicken_score', score);
+        localStorage.setItem('pop_chicken_high_score', highScore);
+        localStorage.setItem('pop_chicken_achievements', JSON.stringify(unlockedAchievements));
+        
+        // Update DOM
+        scoreCounter.textContent = score;
+        highScoreVal.textContent = highScore;
+        renderAchievements();
+        
+        // Burst sound / visual feedback of resetting
+        spawnConfettiBurst();
+      }
+    });
+
+  </script>
+</body>
+</html>
